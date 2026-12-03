@@ -4,7 +4,9 @@
 [![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
 
 Single-file Python module to connect to **Sage X3 ERP** (SQL Server) via ODBC.  
-Copy into any project and connect in seconds.
+Copy into any project and connect in seconds. Ships with a **Claude / AI agent skill** (`skills/sage-x3-connector`).
+
+> 🇫🇷 **En bref** — Module Python en un seul fichier pour se connecter à la base SQL Server de Sage X3 via ODBC : instance nommée, port explicite ou passerelle WSL2, configuration par `.env`, mode lecture seule. Le dossier `skills/sage-x3-connector` contient un skill pour agents IA (Claude, OpenCode…) qui documente les tables clés de X3 et ses conventions SQL.
 
 ```python
 from sage_x3_connector import get_sage_connection
@@ -54,7 +56,7 @@ Download and install from: https://learn.microsoft.com/en-us/sql/connect/odbc/do
 
 ## Configuration
 
-Create a `.env` file in your project root:
+Create a `.env` file **in the same folder as `sage_x3_connector.py`** (or set environment variables):
 
 ```env
 # --- Required ---
@@ -69,7 +71,12 @@ SAGE_PORT=<port>
 
 # WSL2 gateway (see WSL section below)
 SAGE_GATEWAY=<windows_gateway_ip>
+
+# ODBC driver (default: {ODBC Driver 17 for SQL Server})
+SAGE_DRIVER={ODBC Driver 18 for SQL Server}
 ```
+
+> If you install `msodbcsql18` (commands below), set `SAGE_DRIVER={ODBC Driver 18 for SQL Server}`.
 
 Or set environment variables directly:
 
@@ -143,6 +150,7 @@ conn = get_sage_connection(timeout=10)
 | `SAGE_DATABASE` | Database name | `""` |
 | `SAGE_USER` | Login user | `""` |
 | `SAGE_PASSWORD` | Login password | `""` |
+| `SAGE_DRIVER` | ODBC driver name | `{ODBC Driver 17 for SQL Server}` |
 | `DEFAULTS` | Dict of all defaults | — |
 
 ## Common Sage X3 Tables
@@ -153,6 +161,12 @@ conn = get_sage_connection(timeout=10)
 | `SINVOICED` | Invoice lines (NUM_0, ITMREF_0, QTYSTU_0, BASTAXLIN_0, AMTNOTLIN_0, AMTTAXLIN_0) |
 | `GACCENTRYD` | Journal entries (TYP_0, NUM_0, ACC_0, SNS_0, AMTLED_0, MTC_0, LED_0) |
 | `GACCOUNT` | Account labels (ACC_0, DES_0) |
+
+Tables live in the schema named after your X3 folder (e.g. `PROD.SINVOICE`). See [`skills/sage-x3-connector/SKILL.md`](skills/sage-x3-connector/SKILL.md) for more tables and X3 SQL conventions (`_0` suffixes, empty dates `1753-01-01`, debit/credit sign).
+
+## AI agent skill
+
+`skills/sage-x3-connector/SKILL.md` follows the Agent Skills format. Copy the folder into your agent's skills directory (e.g. `~/.claude/skills/` for Claude Code) so the agent knows how to connect to and query Sage X3.
 
 ## Related
 
