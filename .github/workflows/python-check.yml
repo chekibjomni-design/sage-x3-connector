@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.8", "3.9", "3.10", "3.11"]
+        python-version: ["3.9", "3.10", "3.11", "3.12"]
 
     steps:
       - uses: actions/checkout@v4
@@ -40,15 +40,15 @@ jobs:
 
       - name: Check import structure
         run: |
-          python -c "
-import ast, sys
-with open('sage_x3_connector.py') as f:
-    tree = ast.parse(f.read())
-classes = [n.name for n in ast.walk(tree) if isinstance(n, ast.ClassDef)]
-functions = [n.name for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)]
-exports = [n.id for n in ast.walk(tree) if isinstance(n, ast.Name) and n.id.startswith('SAGE_')]
-print(f'Classes: {classes}')
-print(f'Functions: {functions}')
-print(f'Exports: {exports}')
-print('AST parse OK')
-"
+          python - <<'PY'
+          import ast
+          with open('sage_x3_connector.py') as f:
+              tree = ast.parse(f.read())
+          classes = [n.name for n in ast.walk(tree) if isinstance(n, ast.ClassDef)]
+          functions = [n.name for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)]
+          exports = [n.id for n in ast.walk(tree) if isinstance(n, ast.Name) and n.id.startswith('SAGE_')]
+          print(f'Classes: {classes}')
+          print(f'Functions: {functions}')
+          print(f'Exports: {exports}')
+          print('AST parse OK')
+          PY
